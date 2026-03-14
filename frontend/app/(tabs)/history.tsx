@@ -13,10 +13,13 @@ import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { API_URL } from '../../constants/api';
 import { router } from 'expo-router';
+import ReceiptModal from '../../components/ReceiptModal';
 
 export default function HistoryScreen() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -40,36 +43,50 @@ export default function HistoryScreen() {
     const imageUrl = firstItem?.thumbnails?.[0]?.[2];
 
     return (
-      <TouchableOpacity
-        style={styles.orderCard}
-        onPress={() => {
-          router.push({
-            pathname: '/order-detail',
-            params: { orderId: item.id },
-          });
-        }}
-      >
-        <View style={styles.orderHeader}>
-          <View style={styles.orderInfo}>
-            <Text style={styles.receiptNumber}>Receipt # {item.receipt_number}</Text>
-            <Text style={styles.orderDate}>{item.order_date}</Text>
-            <Text style={styles.orderTotal}>Total: ${item.total.toFixed(2)}</Text>
+      <View style={styles.orderCard}>
+        <TouchableOpacity
+          onPress={() => {
+            router.push({
+              pathname: '/order-detail',
+              params: { orderId: item.id },
+            });
+          }}
+        >
+          <View style={styles.orderHeader}>
+            <View style={styles.orderInfo}>
+              <Text style={styles.receiptNumber}>Receipt # {item.receipt_number}</Text>
+              <Text style={styles.orderDate}>{item.order_date}</Text>
+              <Text style={styles.orderTotal}>Total: ${item.total.toFixed(2)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#666" />
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#666" />
-        </View>
 
-        {imageUrl && (
-          <View style={styles.orderImageContainer}>
-            <Image source={{ uri: imageUrl }} style={styles.orderImage} resizeMode="contain" />
+          {imageUrl && (
+            <View style={styles.orderImageContainer}>
+              <Image source={{ uri: imageUrl }} style={styles.orderImage} resizeMode="contain" />
+            </View>
+          )}
+
+          <View style={styles.orderFooter}>
+            <Ionicons name="bag-check" size={16} color="#10b981" />
+            <Text style={styles.orderStatus}>Completed</Text>
+            <Text style={styles.itemCount}> • {item.items.length} item(s)</Text>
           </View>
-        )}
+        </TouchableOpacity>
 
-        <View style={styles.orderFooter}>
-          <Ionicons name="bag-check" size={16} color="#10b981" />
-          <Text style={styles.orderStatus}>Completed</Text>
-          <Text style={styles.itemCount}> • {item.items.length} item(s)</Text>
-        </View>
-      </TouchableOpacity>
+        {/* Receipt Button */}
+        <TouchableOpacity
+          style={styles.receiptButton}
+          onPress={(e) => {
+            e.stopPropagation();
+            setSelectedOrder(item);
+            setShowReceipt(true);
+          }}
+        >
+          <Ionicons name="receipt-outline" size={18} color="#f96302" />
+          <Text style={styles.receiptButtonText}>View Receipt</Text>
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -101,6 +118,16 @@ export default function HistoryScreen() {
           onRefresh={fetchOrders}
         />
       )}
+
+      {/* Receipt Modal */}
+      <ReceiptModal
+        visible={showReceipt}
+        order={selectedOrder}
+        onClose={() => {
+          setShowReceipt(false);
+          setSelectedOrder(null);
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -201,6 +228,7 @@ const styles = StyleSheet.create({
   orderFooter: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 12,
   },
   orderStatus: {
     fontSize: 14,
@@ -211,5 +239,22 @@ const styles = StyleSheet.create({
   itemCount: {
     fontSize: 14,
     color: '#666',
+  },
+  receiptButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff5f0',
+    borderWidth: 1,
+    borderColor: '#f96302',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    gap: 8,
+  },
+  receiptButtonText: {
+    color: '#f96302',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

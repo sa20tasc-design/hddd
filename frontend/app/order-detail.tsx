@@ -13,11 +13,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import axios from 'axios';
 import { API_URL } from '../constants/api';
+import ReceiptModal from '../components/ReceiptModal';
 
 export default function OrderDetailScreen() {
   const params = useLocalSearchParams();
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [showReceipt, setShowReceipt] = useState(false);
 
   useEffect(() => {
     if (params.orderId) {
@@ -161,7 +163,25 @@ export default function OrderDetailScreen() {
             <Text style={styles.totalValue}>${order.total.toFixed(2)}</Text>
           </View>
         </View>
+
+        {/* Receipt Button */}
+        <View style={styles.receiptButtonSection}>
+          <TouchableOpacity
+            style={styles.receiptButton}
+            onPress={() => setShowReceipt(true)}
+          >
+            <Ionicons name="receipt" size={24} color="#fff" />
+            <Text style={styles.receiptButtonText}>View Receipt</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
+
+      {/* Receipt Modal */}
+      <ReceiptModal
+        visible={showReceipt}
+        order={order}
+        onClose={() => setShowReceipt(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -357,6 +377,25 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: '#fff',
     fontSize: 16,
+    fontWeight: 'bold',
+  },
+  receiptButtonSection: {
+    backgroundColor: '#fff',
+    padding: 16,
+    marginBottom: 8,
+  },
+  receiptButton: {
+    backgroundColor: '#f96302',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    borderRadius: 8,
+    gap: 12,
+  },
+  receiptButtonText: {
+    color: '#fff',
+    fontSize: 18,
     fontWeight: 'bold',
   },
 });
