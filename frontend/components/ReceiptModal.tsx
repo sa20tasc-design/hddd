@@ -6,6 +6,7 @@ import {
   Modal,
   ScrollView,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -85,9 +86,13 @@ const ReceiptModal: React.FC<ReceiptModalProps> = ({ visible, order, onClose }) 
         {/* Receipt Content */}
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.receiptContainer}>
           <View style={styles.receipt}>
-            {/* Home Depot Logo Text */}
+            {/* Home Depot Logo */}
             <View style={styles.logoContainer}>
-              <Text style={styles.logoText}>THE HOME DEPOT</Text>
+              <Image
+                source={{ uri: 'https://www.makemyreceipt.com/logos/homedepot_logo.png' }}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
             </View>
 
             {/* Store Address */}
@@ -303,16 +308,12 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 15,
     paddingBottom: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: '#f96302',
   },
-  logoText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#f96302',
-    letterSpacing: 2,
+  logoImage: {
+    width: 200,
+    height: 60,
   },
   storeInfo: {
     alignItems: 'center',
