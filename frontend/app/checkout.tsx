@@ -68,17 +68,16 @@ export default function CheckoutScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name=\"arrow-back\" size={24} color=\"#fff\" />
+          <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Checkout</Text>
         <View style={styles.placeholder} />
       </View>
 
       <ScrollView style={styles.content}>
-        {/* Order Summary */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name=\"bag-check\" size={20} color=\"#f96302\" />
+            <Ionicons name="bag-check" size={20} color="#f96302" />
             <Text style={styles.sectionTitle}>Order Summary</Text>
           </View>
           
@@ -88,10 +87,10 @@ export default function CheckoutScreen() {
               <View key={item.product_id} style={styles.itemRow}>
                 <View style={styles.itemImageContainer}>
                   {imageUrl ? (
-                    <Image source={{ uri: imageUrl }} style={styles.itemImage} resizeMode=\"contain\" />
+                    <Image source={{ uri: imageUrl }} style={styles.itemImage} resizeMode="contain" />
                   ) : (
                     <View style={styles.noImage}>
-                      <Ionicons name=\"image-outline\" size={20} color=\"#ccc\" />
+                      <Ionicons name="image-outline" size={20} color="#ccc" />
                     </View>
                   )}
                 </View>
@@ -107,17 +106,17 @@ export default function CheckoutScreen() {
           })}
         </View>
 
-        {/* Pickup Location */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name=\"location\" size={20} color=\"#f96302\" />
+            <Ionicons name="location" size={20} color="#f96302" />
             <Text style={styles.sectionTitle}>Pickup Location</Text>
           </View>
           
           {selectedStore ? (
             <View style={styles.storeCard}>
               <Text style={styles.storeName}>{selectedStore.name}</Text>
-              <Text style={styles.storeAddress}>{selectedStore.address}</Text>\n              <Text style={styles.storePhone}>{selectedStore.phone}</Text>
+              <Text style={styles.storeAddress}>{selectedStore.address}</Text>
+              <Text style={styles.storePhone}>{selectedStore.phone}</Text>
               <TouchableOpacity
                 style={styles.changeButton}
                 onPress={() => router.push('/stores')}
@@ -130,21 +129,20 @@ export default function CheckoutScreen() {
               style={styles.selectStoreButton}
               onPress={() => router.push('/stores')}
             >
-              <Ionicons name=\"location-outline\" size={24} color=\"#f96302\" />
+              <Ionicons name="location-outline" size={24} color="#f96302" />
               <Text style={styles.selectStoreText}>Select a Store</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        {/* Payment Method */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name=\"card\" size={20} color=\"#f96302\" />
+            <Ionicons name="card" size={20} color="#f96302" />
             <Text style={styles.sectionTitle}>Payment Method</Text>
           </View>
           
           <View style={styles.paymentCard}>
-            <Ionicons name=\"card\" size={24} color=\"#666\" />
+            <Ionicons name="card" size={24} color="#666" />
             <View style={styles.paymentInfo}>
               <Text style={styles.paymentLabel}>Debit Card</Text>
               <Text style={styles.paymentNumber}>•••• 8842</Text>
@@ -152,7 +150,6 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        {/* Order Total */}
         <View style={styles.section}>
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Subtotal:</Text>
@@ -175,7 +172,7 @@ export default function CheckoutScreen() {
           style={styles.completeButton}
           onPress={handleCompletePurchase}
         >
-          <Ionicons name=\"checkmark-circle\" size={24} color=\"#fff\" />
+          <Ionicons name="checkmark-circle" size={24} color="#fff" />
           <Text style={styles.completeButtonText}>Complete Purchase</Text>
         </TouchableOpacity>
       </View>
