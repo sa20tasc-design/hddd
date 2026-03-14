@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../hooks/useCart';
-import { View, Text } from 'react-native';
+import { View, Text, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
   const { cartCount } = useCart();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -16,8 +18,8 @@ export default function TabLayout() {
           backgroundColor: '#fff',
           borderTopWidth: 1,
           borderTopColor: '#e5e5e5',
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
@@ -59,14 +61,15 @@ export default function TabLayout() {
                     top: -4,
                     backgroundColor: '#f96302',
                     borderRadius: 10,
-                    width: 20,
+                    minWidth: 20,
                     height: 20,
                     justifyContent: 'center',
                     alignItems: 'center',
+                    paddingHorizontal: 4,
                   }}
                 >
                   <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>
-                    {cartCount}
+                    {cartCount > 99 ? '99+' : cartCount}
                   </Text>
                 </View>
               )}
