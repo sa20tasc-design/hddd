@@ -6,10 +6,8 @@ import {
   Modal,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Barcode from 'react-native-svg-barcode';
 
 interface ReceiptModalProps {
   visible: boolean;
@@ -191,13 +189,21 @@ const ReceiptModal: React.FC<ReceiptModalProps> = ({ visible, order, onClose }) 
               </Text>
               
               <View style={styles.barcodeContainer}>
-                <Barcode
-                  value={storeNumber + order.receipt_number.replace('-', '')}
-                  format="CODE128"
-                  height={50}
-                  width={1.5}
-                  background="#fff"
-                />
+                {/* Barcode visual representation */}
+                <View style={styles.barcodeLines}>
+                  {[...Array(40)].map((_, i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.barcodeLine,
+                        { width: Math.random() > 0.5 ? 3 : 2 },
+                      ]}
+                    />
+                  ))}
+                </View>
+                <Text style={[styles.receiptText, styles.center, styles.barcodeNumber]}>
+                  *{storeNumber}{order.receipt_number.replace('-', '')}*
+                </Text>
               </View>
               
               <Text style={[styles.receiptText, styles.center, styles.small]}>
@@ -355,6 +361,22 @@ const styles = StyleSheet.create({
   barcodeContainer: {
     marginVertical: 10,
     alignItems: 'center',
+  },
+  barcodeLines: {
+    flexDirection: 'row',
+    height: 50,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 1,
+  },
+  barcodeLine: {
+    backgroundColor: '#000',
+    height: '100%',
+  },
+  barcodeNumber: {
+    marginTop: 4,
+    fontSize: 12,
+    letterSpacing: 1,
   },
   dashedTop: {
     borderTopWidth: 1,
