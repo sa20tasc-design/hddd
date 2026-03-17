@@ -85,10 +85,10 @@ export default function HomeScreen() {
       <View style={styles.productCard}>
         <View style={styles.productImageContainer}>
           {imageUrl ? (
-            <Image source={{ uri: imageUrl }} style={styles.productImage} resizeMode=\"contain\" />
+            <Image source={{ uri: imageUrl }} style={styles.productImage} resizeMode="contain" />
           ) : (
             <View style={styles.noImage}>
-              <Ionicons name=\"image-outline\" size={40} color=\"#ccc\" />
+              <Ionicons name="image-outline" size={40} color="#ccc" />
             </View>
           )}
         </View>
@@ -109,7 +109,7 @@ export default function HomeScreen() {
                     key={i}
                     name={i < Math.floor(item.rating) ? 'star' : 'star-outline'}
                     size={12}
-                    color=\"#fbbf24\"
+                    color="#fbbf24"
                   />
                 ))}
               </View>
@@ -123,7 +123,7 @@ export default function HomeScreen() {
             style={styles.addToCartButton}
             onPress={() => handleAddToCart(item)}
           >
-            <Ionicons name=\"cart\" size={18} color=\"#fff\" />
+            <Ionicons name="cart" size={18} color="#fff" />
             <Text style={styles.addToCartText}>Add</Text>
           </TouchableOpacity>
         </View>
@@ -133,53 +133,49 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Dark Header */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Image
             source={{ uri: 'https://www.makemyreceipt.com/logos/homedepot_logo.png' }}
             style={styles.logo}
-            resizeMode=\"contain\"
+            resizeMode="contain"
           />
         </View>
         
-        {/* Store Selector */}
         <TouchableOpacity 
           style={styles.storeSelector}
           onPress={() => router.push('/stores')}
         >
-          <Ionicons name=\"location\" size={16} color=\"#fff\" />
+          <Ionicons name="location" size={16} color="#fff" />
           <Text style={styles.storeText}>
             {selectedStore ? selectedStore.name : 'Select Store'}
           </Text>
-          <Ionicons name=\"chevron-down\" size={16} color=\"#fff\" />
+          <Ionicons name="chevron-down" size={16} color="#fff" />
         </TouchableOpacity>
         
         {selectedStore && (
           <Text style={styles.storeHours}>Open Until 10:00 pm</Text>
         )}
 
-        {/* Search Bar */}
         <View style={styles.searchContainer}>
-          <Ionicons name=\"search\" size={20} color=\"#666\" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder=\"Search\"
+            placeholder="Search"
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={handleSearch}
-            returnKeyType=\"search\"
+            returnKeyType="search"
           />
           <TouchableOpacity onPress={() => router.push('/(tabs)/scanner')}>
-            <Ionicons name=\"barcode-outline\" size={24} color=\"#333\" style={styles.iconButton} />
+            <Ionicons name="barcode-outline" size={24} color="#333" style={styles.iconButton} />
           </TouchableOpacity>
           <TouchableOpacity>
-            <Ionicons name=\"camera-outline\" size={24} color=\"#333\" style={styles.iconButton} />
+            <Ionicons name="camera-outline" size={24} color="#333" style={styles.iconButton} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Horizontal Category Pills */}
       <ScrollView 
         horizontal 
         showsHorizontalScrollIndicator={false}
@@ -197,7 +193,6 @@ export default function HomeScreen() {
         ))}
       </ScrollView>
 
-      {/* Pro Xtra Member Banner */}
       <View style={styles.memberBanner}>
         <Text style={styles.memberText}>Pro Xtra <Text style={styles.memberBold}>MEMBER</Text></Text>
         <View style={styles.memberX}>
@@ -205,12 +200,10 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* Products Section */}
       <View style={styles.productsHeader}>
         <Text style={styles.productsTitle}>Shop by Category</Text>
       </View>
 
-      {/* Shop Categories */}
       <ScrollView 
         horizontal 
         showsHorizontalScrollIndicator={false}
@@ -227,17 +220,16 @@ export default function HomeScreen() {
             }}
           >
             <View style={styles.shopCategoryIcon}>
-              <Ionicons name=\"hammer\" size={24} color=\"#f96302\" />
+              <Ionicons name="hammer" size={24} color="#f96302" />
             </View>
             <Text style={styles.shopCategoryName}>{category.name}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      {/* Products Grid */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size=\"large\" color=\"#f96302\" />
+          <ActivityIndicator size="large" color="#f96302" />
           <Text style={styles.loadingText}>Searching products...</Text>
         </View>
       ) : products.length > 0 ? (
@@ -249,12 +241,12 @@ export default function HomeScreen() {
           contentContainerStyle={styles.productsList}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <Text style={styles.resultsCount}>{totalResults.toLocaleString()} results for \"{searchQuery}\"</Text>
+            <Text style={styles.resultsCount}>{totalResults.toLocaleString()} results for "{searchQuery}"</Text>
           }
         />
       ) : (
         <View style={styles.emptyContainer}>
-          <Ionicons name=\"search-outline\" size={64} color=\"#ccc\" />
+          <Ionicons name="search-outline" size={64} color="#ccc" />
           <Text style={styles.emptyText}>Start searching for products</Text>
         </View>
       )}
