@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../hooks/useCart';
-import { View, Text, Platform } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
@@ -13,18 +13,18 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: '#f96302',
-        tabBarInactiveTintColor: '#666',
+        tabBarInactiveTintColor: '#999',
         tabBarStyle: {
           backgroundColor: '#fff',
           borderTopWidth: 1,
           borderTopColor: '#e5e5e5',
-          height: 60 + insets.bottom,
+          height: 65 + insets.bottom,
           paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
+          fontSize: 11,
+          fontWeight: '500',
         },
       }}
     >
@@ -33,26 +33,61 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="home-outline" size={24} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="scanner"
         options={{
-          title: 'Scanner',
+          title: 'Shop',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barcode" size={size} color={color} />
+            <Ionicons name="search-outline" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'Sierra',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={{ alignItems: 'center' }}>
+              <View style={{
+                width: 40,
+                height: 28,
+                backgroundColor: focused ? '#f96302' : '#fff',
+                borderRadius: 4,
+                borderWidth: focused ? 0 : 1,
+                borderColor: '#999',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+                <Text style={{
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  color: focused ? '#fff' : '#999',
+                }}>ProX</Text>
+              </View>
+            </View>
           ),
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
+          title: 'Store Mode',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="storefront-outline" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{
           title: 'Cart',
           tabBarIcon: ({ color, size }) => (
             <View>
-              <Ionicons name="cart" size={size} color={color} />
+              <Ionicons name="cart-outline" size={24} color={color} />
               {cartCount > 0 && (
                 <View
                   style={{
@@ -74,15 +109,6 @@ export default function TabLayout() {
                 </View>
               )}
             </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="history"
-        options={{
-          title: 'History',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt" size={size} color={color} />
           ),
         }}
       />

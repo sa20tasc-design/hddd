@@ -19,30 +19,28 @@ import { useCart } from '../../hooks/useCart';
 import { router } from 'expo-router';
 
 const CATEGORIES = [
-  { id: 'power-tools', name: 'Power Tools', icon: 'flash' },
-  { id: 'hand-tools', name: 'Hand Tools', icon: 'hammer' },
-  { id: 'paint', name: 'Paint', icon: 'color-palette' },
-  { id: 'building-materials', name: 'Building', icon: 'business' },
-  { id: 'plumbing', name: 'Plumbing', icon: 'water' },
-  { id: 'electrical', name: 'Electrical', icon: 'bulb' },
-  { id: 'garden', name: 'Garden', icon: 'leaf' },
-  { id: 'hardware', name: 'Hardware', icon: 'construct' },
+  { id: 'purchase-history', name: 'Purchase History', icon: 'receipt-outline' },
+  { id: 'lists', name: 'Lists', icon: 'list-outline' },
+  { id: 'projects', name: 'Projects', icon: 'hammer-outline' },
+  { id: 'quotes', name: 'Quotes', icon: 'document-text-outline' },
+  { id: 'rewards', name: 'Rewards Hub', icon: 'gift-outline' },
 ];
 
-const SORT_OPTIONS = [
-  { value: 'best_match', label: 'Best Match' },
-  { value: 'price_low_to_high', label: 'Price: Low to High' },
-  { value: 'price_high_to_low', label: 'Price: High to Low' },
-  { value: 'top_rated', label: 'Top Rated' },
-  { value: 'top_sellers', label: 'Top Sellers' },
+const SHOP_CATEGORIES = [
+  { id: 'power-tools', name: 'Power Tools' },
+  { id: 'hand-tools', name: 'Hand Tools' },
+  { id: 'paint', name: 'Paint' },
+  { id: 'building-materials', name: 'Building Materials' },
+  { id: 'plumbing', name: 'Plumbing' },
+  { id: 'electrical', name: 'Electrical' },
+  { id: 'garden', name: 'Garden' },
+  { id: 'hardware', name: 'Hardware' },
 ];
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('drill');
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [sortBy, setSortBy] = useState('best_match');
-  const [showSortMenu, setShowSortMenu] = useState(false);
   const [totalResults, setTotalResults] = useState(0);
 
   const { addToCart, selectedStore, loadCart } = useCart();
@@ -52,12 +50,6 @@ export default function HomeScreen() {
     handleSearch();
   }, []);
 
-  useEffect(() => {
-    if (searchQuery) {
-      handleSearch();
-    }
-  }, [sortBy]);
-
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
 
@@ -65,7 +57,7 @@ export default function HomeScreen() {
     try {
       const response = await axios.post(`${API_URL}/search`, {
         query: searchQuery,
-        sort_by: sortBy,
+        sort_by: 'best_match',
         page: 1,
         page_size: 24,
       });
@@ -81,11 +73,6 @@ export default function HomeScreen() {
     }
   };
 
-  const handleCategoryClick = (categoryName: string) => {
-    setSearchQuery(categoryName);
-    setProducts([]);
-  };
-
   const handleAddToCart = (product: any) => {
     addToCart(product);
     Alert.alert('Added to Cart', `${product.title.substring(0, 30)}... has been added to your cart!`);
@@ -98,15 +85,10 @@ export default function HomeScreen() {
       <View style={styles.productCard}>
         <View style={styles.productImageContainer}>
           {imageUrl ? (
-            <Image source={{ uri: imageUrl }} style={styles.productImage} resizeMode="contain" />
+            <Image source={{ uri: imageUrl }} style={styles.productImage} resizeMode=\"contain\" />
           ) : (
             <View style={styles.noImage}>
-              <Ionicons name="image-outline" size={40} color="#ccc" />
-            </View>
-          )}
-          {item.price_badge && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{item.price_badge}</Text>
+              <Ionicons name=\"image-outline\" size={40} color=\"#ccc\" />
             </View>
           )}
         </View>
@@ -127,7 +109,7 @@ export default function HomeScreen() {
                     key={i}
                     name={i < Math.floor(item.rating) ? 'star' : 'star-outline'}
                     size={12}
-                    color="#fbbf24"
+                    color=\"#fbbf24\"
                   />
                 ))}
               </View>
@@ -135,24 +117,14 @@ export default function HomeScreen() {
             </View>
           )}
 
-          <View style={styles.priceContainer}>
-            {item.price_was && (
-              <View style={styles.priceWasContainer}>
-                <Text style={styles.priceWas}>${item.price_was.toFixed(2)}</Text>
-                {item.percentage_off && (
-                  <Text style={styles.saveBadge}>SAVE {item.percentage_off}%</Text>
-                )}
-              </View>
-            )}
-            <Text style={styles.price}>${item.price?.toFixed(2) || 'N/A'}</Text>
-          </View>
+          <Text style={styles.price}>${item.price?.toFixed(2) || 'N/A'}</Text>
 
           <TouchableOpacity
             style={styles.addToCartButton}
             onPress={() => handleAddToCart(item)}
           >
-            <Ionicons name="cart" size={18} color="#fff" />
-            <Text style={styles.addToCartText}>Add to Cart</Text>
+            <Ionicons name=\"cart\" size={18} color=\"#fff\" />
+            <Text style={styles.addToCartText}>Add</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -161,123 +133,111 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
+      {/* Dark Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>The Tool Depot</Text>
-        <TouchableOpacity onPress={() => router.push('/stores')} style={styles.headerIcon}>
-          <Ionicons name="location" size={24} color="#fff" />
+        <View style={styles.headerTop}>
+          <Image
+            source={{ uri: 'https://www.makemyreceipt.com/logos/homedepot_logo.png' }}
+            style={styles.logo}
+            resizeMode=\"contain\"
+          />
+        </View>
+        
+        {/* Store Selector */}
+        <TouchableOpacity 
+          style={styles.storeSelector}
+          onPress={() => router.push('/stores')}
+        >
+          <Ionicons name=\"location\" size={16} color=\"#fff\" />
+          <Text style={styles.storeText}>
+            {selectedStore ? selectedStore.name : 'Select Store'}
+          </Text>
+          <Ionicons name=\"chevron-down\" size={16} color=\"#fff\" />
         </TouchableOpacity>
-      </View>
+        
+        {selectedStore && (
+          <Text style={styles.storeHours}>Open Until 10:00 pm</Text>
+        )}
 
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <Ionicons name=\"search\" size={20} color=\"#666\" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search for tools, materials..."
+            placeholder=\"Search\"
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={handleSearch}
-            returnKeyType="search"
+            returnKeyType=\"search\"
           />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={20} color="#666" />
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity onPress={() => router.push('/(tabs)/scanner')}>
+            <Ionicons name=\"barcode-outline\" size={24} color=\"#333\" style={styles.iconButton} />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Ionicons name=\"camera-outline\" size={24} color=\"#333\" style={styles.iconButton} />
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
-          <Text style={styles.searchButtonText}>Search</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Categories */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesContainer}>
+      {/* Horizontal Category Pills */}
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoryPills}
+        contentContainerStyle={styles.categoryPillsContent}
+      >
         {CATEGORIES.map((category) => (
           <TouchableOpacity
             key={category.id}
-            style={styles.categoryCard}
-            onPress={() => {
-              handleCategoryClick(category.name);
-              setTimeout(() => handleSearch(), 100);
-            }}
+            style={styles.pill}
+            onPress={() => category.id === 'purchase-history' && router.push('/(tabs)/history')}
           >
-            <Ionicons name={category.icon as any} size={24} color="#f96302" />
-            <Text style={styles.categoryName}>{category.name}</Text>
+            <Text style={styles.pillText}>{category.name}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      {/* Store Info */}
-      {selectedStore && (
-        <View style={styles.storeInfo}>
-          <Ionicons name="location" size={16} color="#f96302" />
-          <Text style={styles.storeText} numberOfLines={1}>
-            Pickup at: {selectedStore.name}
-          </Text>
+      {/* Pro Xtra Member Banner */}
+      <View style={styles.memberBanner}>
+        <Text style={styles.memberText}>Pro Xtra <Text style={styles.memberBold}>MEMBER</Text></Text>
+        <View style={styles.memberX}>
+          <Text style={styles.memberXText}>X</Text>
         </View>
-      )}
-      {!selectedStore && (
-        <TouchableOpacity style={styles.storeInfo} onPress={() => router.push('/stores')}>
-          <Ionicons name="location-outline" size={16} color="#666" />
-          <Text style={styles.selectStoreText}>Select a store for pickup</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* Results Header */}
-      <View style={styles.resultsHeader}>
-        <View>
-          <Text style={styles.resultsTitle}>
-            {searchQuery ? `"${searchQuery}"` : 'Products'}
-          </Text>
-          <Text style={styles.resultsCount}>{totalResults.toLocaleString()} results</Text>
-        </View>
-        
-        <TouchableOpacity
-          style={styles.sortButton}
-          onPress={() => setShowSortMenu(!showSortMenu)}
-        >
-          <Ionicons name="funnel" size={18} color="#f96302" />
-          <Text style={styles.sortButtonText}>Sort</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Sort Menu */}
-      {showSortMenu && (
-        <View style={styles.sortMenu}>
-          {SORT_OPTIONS.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.sortOption,
-                sortBy === option.value && styles.sortOptionActive,
-              ]}
-              onPress={() => {
-                setSortBy(option.value);
-                setShowSortMenu(false);
-              }}
-            >
-              <Text
-                style={[
-                  styles.sortOptionText,
-                  sortBy === option.value && styles.sortOptionTextActive,
-                ]}
-              >
-                {option.label}
-              </Text>
-              {sortBy === option.value && (
-                <Ionicons name="checkmark" size={20} color="#f96302" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
+      {/* Products Section */}
+      <View style={styles.productsHeader}>
+        <Text style={styles.productsTitle}>Shop by Category</Text>
+      </View>
+
+      {/* Shop Categories */}
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        style={styles.shopCategories}
+        contentContainerStyle={styles.shopCategoriesContent}
+      >
+        {SHOP_CATEGORIES.map((category) => (
+          <TouchableOpacity
+            key={category.id}
+            style={styles.shopCategoryCard}
+            onPress={() => {
+              setSearchQuery(category.name);
+              setTimeout(() => handleSearch(), 100);
+            }}
+          >
+            <View style={styles.shopCategoryIcon}>
+              <Ionicons name=\"hammer\" size={24} color=\"#f96302\" />
+            </View>
+            <Text style={styles.shopCategoryName}>{category.name}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       {/* Products Grid */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#f96302" />
+          <ActivityIndicator size=\"large\" color=\"#f96302\" />
           <Text style={styles.loadingText}>Searching products...</Text>
         </View>
       ) : products.length > 0 ? (
@@ -288,12 +248,14 @@ export default function HomeScreen() {
           numColumns={2}
           contentContainerStyle={styles.productsList}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <Text style={styles.resultsCount}>{totalResults.toLocaleString()} results for \"{searchQuery}\"</Text>
+          }
         />
       ) : (
         <View style={styles.emptyContainer}>
-          <Ionicons name="search-outline" size={64} color="#ccc" />
-          <Text style={styles.emptyText}>No products found</Text>
-          <Text style={styles.emptySubtext}>Try a different search term</Text>
+          <Ionicons name=\"search-outline\" size={64} color=\"#ccc\" />
+          <Text style={styles.emptyText}>Start searching for products</Text>
         </View>
       )}
     </SafeAreaView>
@@ -306,31 +268,47 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#f96302',
-    padding: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    backgroundColor: '#2c2c2c',
+    paddingTop: 50,
+    paddingBottom: 16,
+    paddingHorizontal: 16,
+  },
+  headerTop: {
     alignItems: 'center',
+    marginBottom: 12,
   },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
+  logo: {
+    width: 120,
+    height: 40,
+  },
+  storeSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    alignSelf: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  storeText: {
     color: '#fff',
+    fontSize: 14,
+    fontWeight: '500',
   },
-  headerIcon: {
-    padding: 4,
+  storeHours: {
+    color: '#fff',
+    fontSize: 12,
+    textAlign: 'center',
+    marginBottom: 12,
+    opacity: 0.8,
   },
   searchContainer: {
     flexDirection: 'row',
-    padding: 12,
-    backgroundColor: '#fff',
-    gap: 8,
-  },
-  searchBar: {
-    flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fff',
     borderRadius: 8,
     paddingHorizontal: 12,
     height: 44,
@@ -343,109 +321,111 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
   },
-  searchButton: {
-    backgroundColor: '#f96302',
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    justifyContent: 'center',
+  iconButton: {
+    marginLeft: 12,
   },
-  searchButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  categoriesContainer: {
+  categoryPills: {
     backgroundColor: '#fff',
-    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#e5e5e5',
   },
-  categoryCard: {
-    alignItems: 'center',
+  categoryPillsContent: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  pill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-  },
-  categoryName: {
-    fontSize: 12,
-    color: '#333',
-    marginTop: 4,
-  },
-  storeInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#d1d5db',
     backgroundColor: '#fff',
-    padding: 12,
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e5e5',
+    marginRight: 8,
   },
-  storeText: {
-    fontSize: 13,
-    color: '#333',
+  pillText: {
+    fontSize: 14,
+    color: '#374151',
     fontWeight: '500',
-    flex: 1,
   },
-  selectStoreText: {
-    fontSize: 13,
-    color: '#666',
-    flex: 1,
-  },
-  resultsHeader: {
+  memberBanner: {
+    backgroundColor: '#f96302',
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+  },
+  memberText: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  memberBold: {
+    fontWeight: 'bold',
+    fontSize: 18,
+  },
+  memberX: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    transform: [{ rotate: '45deg' }],
+  },
+  memberXText: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
+    transform: [{ rotate: '-45deg' }],
+  },
+  productsHeader: {
     padding: 16,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#e5e5e5',
   },
-  resultsTitle: {
+  productsTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
   },
-  resultsCount: {
-    fontSize: 13,
-    color: '#666',
-    marginTop: 2,
-  },
-  sortButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: '#f96302',
-    borderRadius: 6,
-  },
-  sortButtonText: {
-    color: '#f96302',
-    fontWeight: '600',
-  },
-  sortMenu: {
+  shopCategories: {
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#e5e5e5',
   },
-  sortOption: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  shopCategoriesContent: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 12,
+  },
+  shopCategoryCard: {
     alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5',
+    width: 90,
+    marginRight: 8,
   },
-  sortOptionActive: {
+  shopCategoryIcon: {
+    width: 60,
+    height: 60,
     backgroundColor: '#fff5f0',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: '#f96302',
   },
-  sortOptionText: {
-    fontSize: 15,
+  shopCategoryName: {
+    fontSize: 11,
     color: '#333',
+    textAlign: 'center',
+    fontWeight: '500',
   },
-  sortOptionTextActive: {
-    color: '#f96302',
-    fontWeight: '600',
+  resultsCount: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12,
+    paddingHorizontal: 8,
   },
   productsList: {
     padding: 8,
@@ -466,7 +446,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 150,
     backgroundColor: '#f5f5f5',
-    position: 'relative',
   },
   productImage: {
     width: '100%',
@@ -477,20 +456,6 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  badge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: '#dc2626',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
-  badgeText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
   },
   productInfo: {
     padding: 12,
@@ -522,29 +487,11 @@ const styles = StyleSheet.create({
     color: '#666',
     marginLeft: 6,
   },
-  priceContainer: {
-    marginBottom: 10,
-  },
-  priceWasContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
-  },
-  priceWas: {
-    fontSize: 11,
-    color: '#999',
-    textDecorationLine: 'line-through',
-  },
-  saveBadge: {
-    fontSize: 10,
-    color: '#dc2626',
-    fontWeight: 'bold',
-  },
   price: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
+    marginBottom: 10,
   },
   addToCartButton: {
     backgroundColor: '#f96302',
@@ -577,14 +524,8 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#999',
     marginTop: 16,
-    fontWeight: '600',
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#ccc',
-    marginTop: 8,
   },
 });
