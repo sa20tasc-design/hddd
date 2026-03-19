@@ -66,114 +66,117 @@ export default function OrderDetailScreen() {
     );
   }
 
+  const orderDate = new Date(order.order_date);
+  const formattedDate = orderDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.headerBackButton}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={28} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Order Details</Text>
-        <View style={styles.placeholder} />
+      </View>
+      
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>ORDER DETAILS</Text>
       </View>
 
       <ScrollView style={styles.content}>
         {/* Receipt Header */}
         <View style={styles.section}>
           <Text style={styles.receiptNumber}>RECEIPT # {order.receipt_number}</Text>
-          <Text style={styles.orderDate}>{order.order_date} at {order.order_time}</Text>
+          <TouchableOpacity onPress={() => setShowReceipt(true)}>
+            <Text style={styles.viewReceiptLink}>View Receipt</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Order Summary */}
+        {/* Order Info */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>ORDER SUMMARY</Text>
-          
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Date Ordered:</Text>
-            <Text style={styles.detailValue}>{order.order_date}</Text>
+            <Text style={styles.detailValue}>{formattedDate}</Text>
+          </View>
+          
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>PO/Job Name:</Text>
+            <Text style={styles.detailValue}>Add PO/Job Name  <Text style={styles.editLink}>Edit</Text></Text>
           </View>
           
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Order Total:</Text>
-            <Text style={styles.detailValueBold}>${order.total.toFixed(2)}</Text>
+            <Text style={styles.detailValue}>${order.total.toFixed(2)}</Text>
           </View>
           
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Payment:</Text>
-            <Text style={styles.detailValue}>{order.payment_method}</Text>
+            <View style={styles.paymentRow}>
+              <Ionicons name="card" size={20} color="#000" />
+              <Text style={styles.detailValue}> - XXXX</Text>
+            </View>
           </View>
           
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Store:</Text>
-            <Text style={styles.detailValue}>#{order.store.store_number}, {order.store.name}</Text>
+            <Text style={styles.detailLabel}>Order Origin:</Text>
+            <Text style={styles.detailValue}>{order.store.store_number}, {order.store.name}</Text>
           </View>
         </View>
 
         {/* Purchased Items */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>PURCHASED ITEMS ({order.items.length})</Text>
+        <View style={styles.purchasedSection}>
+          <Text style={styles.purchasedTitle}>Purchased {formattedDate.split(',')[0]}</Text>
           
           {order.items.map((item: any, index: number) => {
-            const imageUrl = item.thumbnails?.[0]?.[4] || item.thumbnails?.[0]?.[3];
+            const imageUrl = item.thumbnails?.[0]?.[2];
             return (
               <View key={index} style={styles.itemCard}>
-                <View style={styles.itemImageContainer}>
-                  {imageUrl ? (
-                    <Image source={{ uri: imageUrl }} style={styles.itemImage} resizeMode="contain" />
-                  ) : (
-                    <View style={styles.noImage}>
-                      <Ionicons name="cube" size={32} color="#ccc" />
-                    </View>
-                  )}
-                </View>
+                <Image source={{ uri: imageUrl }} style={styles.itemImage} resizeMode="contain" />
                 
                 <View style={styles.itemDetails}>
-                  {item.brand && (
-                    <Text style={styles.itemBrand}>{item.brand}</Text>
-                  )}
-                  <Text style={styles.itemTitle} numberOfLines={2}>
-                    {item.title}
-                  </Text>
-                  <Text style={styles.itemQuantity}>Qty: {item.quantity}</Text>
+                  <Text style={styles.itemBrand}>{item.brand?.toUpperCase()}</Text>
+                  <Text style={styles.itemTitle} numberOfLines={2}>{item.title}</Text>
+                  <Text style={styles.itemQty}>Qty: {item.quantity}</Text>
                   <Text style={styles.itemPrice}>${(item.price * item.quantity).toFixed(2)}</Text>
+                  <TouchableOpacity style={styles.infoGuides}>
+                    <Text style={styles.infoGuidesText}>Info & Guides</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             );
           })}
+
+          <TouchableOpacity style={styles.buyAgainButton}>
+            <Text style={styles.buyAgainText}>Buy Again</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Price Summary */}
-        <View style={styles.section}>
+        <View style={styles.summarySection}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Subtotal:</Text>
             <Text style={styles.summaryValue}>${order.subtotal.toFixed(2)}</Text>
           </View>
-          {order.savings > 0 && (
-            <View style={styles.summaryRow}>
-              <Text style={styles.savingsLabel}>Savings:</Text>
-              <Text style={styles.savingsValue}>-${order.savings.toFixed(2)}</Text>
-            </View>
-          )}
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Sales Tax:</Text>
             <Text style={styles.summaryValue}>${order.tax.toFixed(2)}</Text>
           </View>
-          <View style={styles.divider} />
+          {order.savings > 0 && (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Refund Total:</Text>
+              <Text style={styles.summaryValue}>${order.savings.toFixed(2)}</Text>
+            </View>
+          )}
           <View style={styles.summaryRow}>
             <Text style={styles.totalLabel}>Total:</Text>
             <Text style={styles.totalValue}>${order.total.toFixed(2)}</Text>
           </View>
         </View>
 
-        {/* Receipt Button */}
-        <View style={styles.receiptButtonSection}>
-          <TouchableOpacity
-            style={styles.receiptButton}
-            onPress={() => setShowReceipt(true)}
-          >
-            <Ionicons name="receipt" size={24} color="#fff" />
-            <Text style={styles.receiptButtonText}>View Receipt</Text>
-          </TouchableOpacity>
-        </View>
+        {/* Next Button */}
+        <TouchableOpacity style={styles.nextButton}>
+          <Text style={styles.nextButtonText}>Next</Text>
+          <Ionicons name="chevron-forward" size={20} color="#000" />
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Receipt Modal */}
@@ -192,120 +195,143 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#f96302',
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    backgroundColor: '#23262c',
+    paddingTop: 50,
+    paddingBottom: 16,
+    paddingHorizontal: 20,
   },
   headerBackButton: {
-    padding: 4,
+    width: 40,
   },
-  headerTitle: {
-    fontSize: 20,
+  titleContainer: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  },
+  title: {
+    fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
-  },
-  placeholder: {
-    width: 32,
+    color: '#000',
+    letterSpacing: 0.5,
   },
   content: {
     flex: 1,
   },
   section: {
     backgroundColor: '#fff',
-    padding: 16,
+    padding: 20,
     marginBottom: 8,
   },
   receiptNumber: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 6,
+    color: '#000',
+    marginBottom: 8,
   },
-  orderDate: {
-    fontSize: 15,
-    color: '#666',
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#666',
-    letterSpacing: 0.5,
-    marginBottom: 16,
+  viewReceiptLink: {
+    fontSize: 16,
+    color: '#000',
+    textDecorationLine: 'underline',
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5',
+    borderBottomColor: '#e5e5e5',
   },
   detailLabel: {
-    fontSize: 15,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: 16,
+    color: '#000',
+    fontWeight: '600',
   },
   detailValue: {
-    fontSize: 15,
-    color: '#333',
-    fontWeight: '500',
+    fontSize: 16,
+    color: '#000',
     flex: 1,
     textAlign: 'right',
   },
-  detailValueBold: {
-    fontSize: 17,
-    color: '#f96302',
+  editLink: {
+    color: '#0066cc',
+    textDecorationLine: 'underline',
+  },
+  paymentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  purchasedSection: {
+    backgroundColor: '#fff',
+    padding: 20,
+    marginBottom: 8,
+  },
+  purchasedTitle: {
+    fontSize: 18,
     fontWeight: 'bold',
+    color: '#000',
+    marginBottom: 16,
   },
   itemCard: {
     flexDirection: 'row',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5',
-  },
-  itemImageContainer: {
-    width: 80,
-    height: 80,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    marginRight: 12,
+    marginBottom: 20,
   },
   itemImage: {
-    width: '100%',
-    height: '100%',
+    width: 100,
+    height: 100,
+    backgroundColor: '#f5f5f5',
     borderRadius: 8,
-  },
-  noImage: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
+    marginRight: 16,
   },
   itemDetails: {
     flex: 1,
   },
   itemBrand: {
-    fontSize: 13,
-    color: '#f96302',
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#000',
     marginBottom: 4,
   },
   itemTitle: {
-    fontSize: 15,
-    color: '#333',
-    fontWeight: '500',
-    marginBottom: 6,
+    fontSize: 14,
+    color: '#000',
+    marginBottom: 8,
   },
-  itemQuantity: {
+  itemQty: {
     fontSize: 14,
     color: '#666',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   itemPrice: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000',
+    marginBottom: 8,
+  },
+  infoGuides: {
+    alignSelf: 'flex-start',
+  },
+  infoGuidesText: {
+    fontSize: 14,
+    color: '#000',
+    textDecorationLine: 'underline',
+  },
+  buyAgainButton: {
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#f96302',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  buyAgainText: {
+    color: '#f96302',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  summarySection: {
+    backgroundColor: '#fff',
+    padding: 20,
+    marginBottom: 8,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -313,37 +339,38 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   summaryLabel: {
-    fontSize: 15,
-    color: '#666',
+    fontSize: 16,
+    color: '#000',
   },
   summaryValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#333',
-  },
-  savingsLabel: {
-    fontSize: 15,
-    color: '#10b981',
-  },
-  savingsValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#10b981',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#e5e5e5',
-    marginVertical: 12,
+    fontSize: 16,
+    color: '#000',
   },
   totalLabel: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000',
   },
   totalValue: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#f96302',
+    color: '#000',
+  },
+  nextButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    paddingVertical: 16,
+    marginHorizontal: 20,
+    marginVertical: 20,
+    borderRadius: 8,
+    gap: 8,
+  },
+  nextButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
   },
   loadingContainer: {
     flex: 1,
@@ -377,25 +404,6 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: 'bold',
-  },
-  receiptButtonSection: {
-    backgroundColor: '#fff',
-    padding: 16,
-    marginBottom: 8,
-  },
-  receiptButton: {
-    backgroundColor: '#f96302',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    borderRadius: 8,
-    gap: 12,
-  },
-  receiptButtonText: {
-    color: '#fff',
-    fontSize: 18,
     fontWeight: 'bold',
   },
 });

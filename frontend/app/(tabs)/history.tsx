@@ -41,59 +41,45 @@ export default function HistoryScreen() {
   const renderOrder = ({ item }: { item: any }) => {
     const firstItem = item.items?.[0];
     const imageUrl = firstItem?.thumbnails?.[0]?.[2];
+    const orderDate = new Date(item.order_date);
+    const formattedDate = orderDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
     return (
-      <View style={styles.orderCard}>
-        <TouchableOpacity
-          onPress={() => {
-            router.push({
-              pathname: '/order-detail',
-              params: { orderId: item.id },
-            });
-          }}
-        >
-          <View style={styles.orderHeader}>
-            <View style={styles.orderInfo}>
-              <Text style={styles.receiptNumber}>Receipt # {item.receipt_number}</Text>
-              <Text style={styles.orderDate}>{item.order_date}</Text>
-              <Text style={styles.orderTotal}>Total: ${item.total.toFixed(2)}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
+      <TouchableOpacity
+        style={styles.orderCard}
+        onPress={() => {
+          router.push({
+            pathname: '/order-detail',
+            params: { orderId: item.id },
+          });
+        }}
+      >
+        <View style={styles.orderHeader}>
+          <View style={styles.orderInfo}>
+            <Text style={styles.receiptNumber}>Receipt # {item.receipt_number}</Text>
+            <Text style={styles.orderDate}>
+              {formattedDate} | Total: ${item.total.toFixed(2)}
+            </Text>
           </View>
+          <Ionicons name="chevron-forward" size={24} color="#666" />
+        </View>
 
-          {imageUrl && (
-            <View style={styles.orderImageContainer}>
-              <Image source={{ uri: imageUrl }} style={styles.orderImage} resizeMode="contain" />
-            </View>
-          )}
+        <Text style={styles.purchasedLabel}>Purchased {formattedDate.split(',')[0]}</Text>
 
-          <View style={styles.orderFooter}>
-            <Ionicons name="bag-check" size={16} color="#10b981" />
-            <Text style={styles.orderStatus}>Completed</Text>
-            <Text style={styles.itemCount}> • {item.items.length} item(s)</Text>
+        {imageUrl && (
+          <View style={styles.orderImageContainer}>
+            <Image source={{ uri: imageUrl }} style={styles.orderImage} resizeMode="contain" />
           </View>
-        </TouchableOpacity>
-
-        {/* Receipt Button */}
-        <TouchableOpacity
-          style={styles.receiptButton}
-          onPress={(e) => {
-            e.stopPropagation();
-            setSelectedOrder(item);
-            setShowReceipt(true);
-          }}
-        >
-          <Ionicons name="receipt-outline" size={18} color="#f96302" />
-          <Text style={styles.receiptButtonText}>View Receipt</Text>
-        </TouchableOpacity>
-      </View>
+        )}
+      </TouchableOpacity>
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Purchase History</Text>
+        <Text style={styles.headerTitle}>PURCHASE HISTORY</Text>
       </View>
 
       {loading ? (
@@ -108,15 +94,27 @@ export default function HistoryScreen() {
           <Text style={styles.emptySubtext}>Your completed orders will appear here</Text>
         </View>
       ) : (
-        <FlatList
-          data={orders}
-          renderItem={renderOrder}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.ordersList}
-          showsVerticalScrollIndicator={false}
-          refreshing={loading}
-          onRefresh={fetchOrders}
-        />
+        <>
+          {/* Action Buttons */}
+          <View style={styles.actionsContainer}>
+            <TouchableOpacity style={styles.sortButton}>
+              <Text style={styles.sortButtonText}>Sort & Search</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.addReceiptButton}>
+              <Text style={styles.addReceiptButtonText}>Add Receipt</Text>
+            </TouchableOpacity>
+          </View>
+
+          <FlatList
+            data={orders}
+            renderItem={renderOrder}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.ordersList}
+            showsVerticalScrollIndicator={false}
+            refreshing={loading}
+            onRefresh={fetchOrders}
+          />
+        </>
       )}
 
       {/* Receipt Modal */}
@@ -138,13 +136,45 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#f96302',
-    padding: 16,
+    backgroundColor: '#23262c',
+    paddingTop: 50,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#fff',
+    letterSpacing: 0.5,
+  },
+  actionsContainer: {
+    padding: 16,
+    backgroundColor: '#fff',
+    gap: 12,
+  },
+  sortButton: {
+    backgroundColor: '#f96302',
+    paddingVertical: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  sortButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  addReceiptButton: {
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#f96302',
+    paddingVertical: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  addReceiptButtonText: {
+    color: '#f96302',
+    fontSize: 16,
+    fontWeight: '600',
   },
   loadingContainer: {
     flex: 1,
@@ -175,18 +205,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   ordersList: {
-    padding: 12,
+    padding: 16,
   },
   orderCard: {
     backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 8,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#e5e5e5',
   },
   orderHeader: {
     flexDirection: 'row',
@@ -198,63 +225,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   receiptNumber: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000',
     marginBottom: 4,
   },
   orderDate: {
     fontSize: 14,
     color: '#666',
-    marginBottom: 4,
   },
-  orderTotal: {
+  purchasedLabel: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#f96302',
+    fontWeight: 'bold',
+    color: '#000',
+    marginBottom: 12,
   },
   orderImageContainer: {
     width: 80,
     height: 80,
     backgroundColor: '#f5f5f5',
     borderRadius: 8,
-    marginBottom: 12,
   },
   orderImage: {
     width: '100%',
     height: '100%',
     borderRadius: 8,
-  },
-  orderFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  orderStatus: {
-    fontSize: 14,
-    color: '#10b981',
-    fontWeight: '600',
-    marginLeft: 6,
-  },
-  itemCount: {
-    fontSize: 14,
-    color: '#666',
-  },
-  receiptButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff5f0',
-    borderWidth: 1,
-    borderColor: '#f96302',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 6,
-    gap: 8,
-  },
-  receiptButtonText: {
-    color: '#f96302',
-    fontSize: 14,
-    fontWeight: '600',
   },
 });
